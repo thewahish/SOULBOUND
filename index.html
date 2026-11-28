@@ -2813,7 +2813,7 @@ function drawBosses(){const list=catList(scat);if(sidx[scat]>=list.length)sidx[s
 // ---------- admin panel (secret): ▲▲▼▼◀▶◀▶ on the start screen, or type "admin"
 const SECRET=['arrowup','arrowup','arrowdown','arrowdown','arrowleft','arrowright','arrowleft','arrowright'];let recent=[],typed='';
 function secretKey(k){if(mode!=='title')return;recent.push(k);recent=recent.slice(-8);typed=(typed+(k.length===1?k:'')).slice(-5);
-  if(recent.join()===SECRET.join()||typed==='admin'){recent=[];typed='';openAdmin();}}
+  if(recent.join()===SECRET.join()||typed==='admin'){recent=[];typed='';}}
 let admin=null;const goldTxt=()=>wallet.inf?'∞ G':wallet.gold+' G';
 function openAdmin(){admin={sel:0,msg:'* Admin panel. Z to use, X to leave.',confirm:false};mode='admin';SFX.spare();}
 const ADMIN_OPTS=[
@@ -8274,6 +8274,11 @@ const _tutTitle=drawTitle;drawTitle=function(){_tutTitle();g.fillStyle='#000';g.
 if(!wallet.tutDone)setTimeout(()=>{if(mode==='title'&&!wallet.tutDone)startTutorial();},250);
 // practice hits are capped so DOODLE lasts long enough to teach everything (about 5 hits to defeat)
 const _tutHit=rueHit;rueHit=function(){_tutHit();if(B.id==='tutor'&&!B.tired){B.dmg=Math.min(B.dmg,32);B.popTxt=null;}};
+
+// ---- the admin panel is gone: nothing opens it, and any cheats left on in a save are switched off
+openAdmin=function(){};
+if(wallet.god||wallet.inf||wallet.allBoss){wallet.god=false;wallet.inf=false;wallet.allBoss=false;saveWallet();}
+const _noAdmUpd=update;update=function(dt){if(mode==='admin')mode='title';return _noAdmUpd(dt);};
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);

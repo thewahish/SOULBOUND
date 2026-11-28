@@ -1585,7 +1585,7 @@ function finishRoll(){const r=shop.res,rk=RBY[r.s.r].rank;shop.state='reveal';sh
   shop.msg=shop.list.length>1?`x10: ${news} new skin${news===1?'':'s'}${ref?`, +${ref} G from duplicates`:''}. Best: ${r.s.name} (1 in ${r.s.n.toLocaleString()})`:
     r.dup?`${r.s.name} again (you have it).`:`NEW! ${r.s.name}${r.bonus?' (bonus roll!)':''}`;}
 function updShop(dt){const s=shop;s.autoT-=dt;
-  if(s.state==='rolling'){s.t+=dt;if(Math.floor(s.t*22)!==Math.floor((s.t-dt)*22)){s.cyc=SKINS[Math.floor(Math.random()*SKINS.length)];tone(900+Math.random()*500,.02,'square',.015);}if(s.t>=s.dur)finishRoll();return;}
+  if(s.state==='rolling'){s.t+=dt;if(Math.floor(s.t*22)!==Math.floor((s.t-dt)*22)){s.cyc=(()=>{const L=SKINS.filter(k=>k.n);return L[Math.floor(Math.random()*L.length)];})();tone(900+Math.random()*500,.02,'square',.015);}if(s.t>=s.dur)finishRoll();return;}
   if(s.state==='reveal'){s.t+=dt;if(s.auto&&s.t>(s.fx>=3?1.6:.35)){s.state='idle';if(!startRoll(1))s.auto=false;return;}if(s.t<.25)return;}
   if(s.state==='fusion'){updFusion(dt);return;}
   if(s.state==='recipes'){updRecipes();return;}
@@ -1630,7 +1630,7 @@ function drawShop(){const s=shop;g.fillStyle='#0a0814';g.fillRect(0,0,W,H);
   if(s.state==='reveal'&&res){const rk=RBY[res.s.r].rank,k=Math.min(1,s.t*3);if(rk>=2){g.save();g.translate(cx,cy-6);g.rotate(T*.6);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillStyle=rk>=4?`hsla(${(T*120+i*30)%360},100%,65%,${.18*k})`:rk>=3?`rgba(255,180,58,${.16*k})`:`rgba(74,168,255,${.14*k})`;g.beginPath();g.moveTo(0,0);g.lineTo(-12,-130);g.lineTo(12,-130);g.fill();}g.restore();}}
   g.fillStyle='#000';g.fillRect(cx-70,cy-74,140,108);g.strokeStyle=shown?rarCol(shown.r):'#444';g.lineWidth=3;g.strokeRect(cx-70,cy-74,140,108);
   if(shown){const sc=s.state==='reveal'?20+Math.min(1,s.t*4)*10:26;drawSkin(shown.id,cx,cy-22,sc);
-    g.textAlign='center';g.font='bold 24px "Courier New",monospace';g.fillStyle='#fff';g.fillText(shown.name.toUpperCase(),cx,cy+62);g.font='bold 18px "Courier New",monospace';g.fillStyle=rarCol(shown.r);g.fillText(`1 in ${shown.n.toLocaleString()}`,cx,cy+86);g.textAlign='left';
+    g.textAlign='center';g.font='bold 24px "Courier New",monospace';g.fillStyle='#fff';g.fillText(shown.name.toUpperCase(),cx,cy+62);g.font='bold 18px "Courier New",monospace';g.fillStyle=rarCol(shown.r);g.fillText(shown.n?`1 in ${shown.n.toLocaleString()}`:'REWARD ONLY',cx,cy+86);g.textAlign='left';
     if(s.state==='reveal'&&res&&!res.dup&&s.list.length===1){g.font='bold 12px "Courier New",monospace';g.fillStyle='#5aff8a';g.fillText('NEW!',cx+40,cy-60);}}
   else{g.textAlign='center';g.font=FONT;g.fillStyle='#667';g.fillText('Press Z to roll!',cx,cy+60);g.textAlign='left';}
   // x10 results strip

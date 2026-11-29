@@ -1,4 +1,4 @@
-# SOULBOUND
+# PALEHEART
 
 A black-and-white, Undertale-style boss game that runs in your browser. No download needed.
 
@@ -12,7 +12,7 @@ Works on computers and phones. Your save stays in your own browser.
 - **Android (Chrome):** open the play link, tap **⋮** → **Install app** (or **Add to Home screen**).
 - **Computer (Chrome / Edge):** click the **install** icon at the right end of the address bar.
 
-It gets its own SOULBOUND icon, opens full-screen, and works without internet after the first time.
+It gets its own PALEHEART icon, opens full-screen, and works without internet after the first time.
 
 ## Controls
 | Key | What it does |

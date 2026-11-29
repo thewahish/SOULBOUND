@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="SOULBOUND"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Soulbound</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="PALEHEART"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paleheart</title>
 <style>
   :root{--bg:#07060c;--fg:#fff;--accent:#ffd34d;--btn:#141220;color-scheme:dark}
   html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:monospace;overflow:hidden;touch-action:none}
@@ -39,7 +39,7 @@
     canvas{width:min(100%,calc((100vh - 32px)*4/3))}
   }
 </style></head><body>
-<canvas id="c" width="640" height="480" tabindex="0" aria-label="Three boss fights"></canvas>
+<canvas id="c" width="640" height="480" tabindex="0" aria-label="PALEHEART, a boss game"></canvas>
 <div id="pad">
   <div class="dpad"><span></span><button data-k="arrowup" aria-label="Up">▲</button><span></span>
     <button data-k="arrowleft" aria-label="Left">◀</button><button data-k="arrowdown" aria-label="Down">▼</button><button data-k="arrowright" aria-label="Right">▶</button></div>
@@ -7576,7 +7576,7 @@ function drawTitle(){g.fillStyle='#000';g.fillRect(0,0,W,H);ttStars();ttSkyline(
   g.fillStyle='#000';g.fillRect(470,8,162,32);g.fillStyle='#fff';g.fillRect(470,8,162,3);g.fillRect(470,37,162,3);g.fillRect(470,8,3,32);g.fillRect(629,8,3,32);
   pxBits(['01110','11011','10101','11011','01110'],482,17,3,'#fff');const gt=wallet.inf?'INF G':(wallet.gold>=10000?Math.floor(wallet.gold/1000)+'K':wallet.gold)+' G';pxTextP(gt,506,17,2,'#fff');
   // the logo
-  const L1='SOUL',L2='BOUND',s1=6,w1=L1.length*6*s1-s1,w2=L2.length*6*s1-s1;pxText(L1,Math.round(W/2-w1/2),54,s1,'#ffffff');
+  const L1='PALE',L2='HEART',s1=6,w1=L1.length*6*s1-s1,w2=L2.length*6*s1-s1;pxText(L1,Math.round(W/2-w1/2),54,s1,'#ffffff');
   drawSkin(wallet.skin,Math.round(W/2+w1/2+22),70+Math.round(Math.sin(T*3)*2),12);
   // second line in banded greys, like a shaded logo
   const bx=Math.round(W/2-w2/2),by=102;for(const[i,ch]of[...L2].entries()){const gl=PXF[ch];gl.forEach((r,j)=>{const c=['#ffffff','#e6e6e6','#cfcfcf','#b4b4b4','#9a9a9a','#808080','#666666'][j];for(let q=0;q<r.length;q++)if(r[q]==='1'){g.fillStyle=c;g.fillRect(bx+i*6*s1+q*s1,by+j*s1,s1,s1);}});}
@@ -7942,7 +7942,7 @@ function exPacifist(){const e=wallet.stats&&wallet.stats.ends;if(!e)return false
 const CR_LIST=()=>[...ORDER,SECRET_ID,...MONSTERS.filter(m=>BOSSES[m].mini),...MONSTERS.filter(m=>!BOSSES[m].mini),'vesper'];
 function updCredits(dt){CR.t+=dt;const L=CR_LIST().length,end=6+L*1.6+8;if(ok()&&CR.t>2||CR.t>end){CR.on=false;mode='win';}}
 function drawCredits(){const t=CR.t,list=CR_LIST();g.fillStyle='#000';g.fillRect(0,0,W,H);for(let i=0;i<40;i++){const x=(i*137)%W,y=(i*71+t*12)%H;g.fillStyle=i%5?'#555':'#fff';g.fillRect(x,y,2,2);}
-  if(t<5){const a=Math.min(1,t/1.5);g.globalAlpha=a;pxText('SOULBOUND',Math.round(W/2-(9*6*5-5)/2),150,5,'#ffffff');const s='A WORLD WITH PEACE';pxTextP(s,Math.round(W/2-pxWidthP(s,2)/2),210,2,'#bdbdbd');g.globalAlpha=1;return;}
+  if(t<5){const a=Math.min(1,t/1.5);g.globalAlpha=a;pxText('PALEHEART',Math.round(W/2-(9*6*5-5)/2),150,5,'#ffffff');const s='A WORLD WITH PEACE';pxTextP(s,Math.round(W/2-pxWidthP(s,2)/2),210,2,'#bdbdbd');g.globalAlpha=1;return;}
   const tt=t-5;list.forEach((id,i)=>{const lt=tt-i*1.6;if(lt<0||lt>5)return;const x=W+80-lt*(W+160)/5,y=300;g.save();g.translate(x,y);g.scale(.42,.42);try{BOSSES[id].art(0,0,T,1,0);}catch(e){}g.restore();
     const nm=BOSSES[id].name;pxTextP(nm,Math.round(x-pxWidthP(nm,2)/2),400,2,'#ffffff');});
   const endT=list.length*1.6+1;if(tt>endT){const a=Math.min(1,(tt-endT)/2);g.globalAlpha=a;pxText('THE END',Math.round(W/2-(7*6*5-5)/2),200,5,'#ffffff');const s='Everyone made it home.';pxTextP(s,Math.round(W/2-pxWidthP(s,2)/2),256,2,'#bdbdbd');g.globalAlpha=1;}

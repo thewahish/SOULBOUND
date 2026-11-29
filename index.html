@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="SOULBOUND"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soulbound</title>
 <style>
   :root{--bg:#07060c;--fg:#fff;--accent:#ffd34d;--btn:#141220;color-scheme:dark}
@@ -13,6 +13,31 @@
   #pad .ab{display:flex;gap:8px;align-items:center}
   #pad .ab button{width:58px;height:58px;border-radius:0}
   #pad .ab button.small{width:44px;height:44px;font-size:14px}
+  /* phones: bigger, chunkier buttons */
+  #pad .dpad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px);gap:8px}
+  #pad .ab button{width:70px;height:70px}
+  #pad .ab button.small{width:50px;height:50px}
+  /* narrow phones held upright: everything still fits across */
+  @media (max-width:440px){
+    #pad{width:100%}
+    #pad .dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
+    #pad .ab{gap:6px}
+    #pad .ab button{width:60px;height:60px}
+    #pad .ab button.small{width:42px;height:42px}
+  }
+  /* phones held sideways: D-pad on the left, buttons on the right, game in the middle */
+  @media (orientation:landscape) and (max-height:520px){
+    body{flex-direction:row;gap:14px;padding:0 max(10px,env(safe-area-inset-left,0px))}
+    #pad{display:contents}
+    #pad .dpad{order:1}
+    canvas{order:2;width:min(calc((100vh - 16px)*4/3),calc(100vw - 420px))}
+    #pad .ab{order:3;flex-direction:column}
+  }
+  /* computers with a mouse: no on-screen pad, bigger game */
+  @media (hover:hover) and (pointer:fine){
+    #pad{display:none}
+    canvas{width:min(100%,calc((100vh - 32px)*4/3))}
+  }
 </style></head><body>
 <canvas id="c" width="640" height="480" tabindex="0" aria-label="Three boss fights"></canvas>
 <div id="pad">
@@ -207,7 +232,7 @@ function canSpare(){return B.interest>=(BOSS.spareInt||4)&&B.turn>=(BOSS.spareTu
 function wrapOld(s,maxW){g.font=FONT;const out=[];let line='';for(const w of s.split(' ')){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}out.push(line);return out;}
 function say(lines,then){talk={q:lines.slice(),then};nextLine();setBox(576,140);}
 function nextLine(){const s=talk.q.shift();talk.lines=wrap(s,540);talk.len=talk.lines.join('').length;talk.shown=0;talk.lb=0;talk.voice=s.startsWith('>');}
-function updTalk(dt){talk.shown=Math.min(talk.len,talk.shown+dt*50);if(Math.floor(talk.shown)>=talk.lb+2&&talk.shown<talk.len){talk.lb=Math.floor(talk.shown);SFX.blip(talk.voice);}
+function updTalk(dt){talk.shown=Math.min(talk.len,talk.shown+dt*(typeof TXT_SPD==='function'?TXT_SPD():50));if(Math.floor(talk.shown)>=talk.lb+2&&talk.shown<talk.len){talk.lb=Math.floor(talk.shown);SFX.blip(talk.voice);}
   if(ok()){if(talk.shown<talk.len)talk.shown=talk.len;else if(talk.q.length)nextLine();else{const f=talk.then;talk=null;f&&f();}}}
 function drawTalkOld(x,y){g.font=FONT;let left=Math.floor(talk.shown);talk.lines.forEach((ln,i)=>{g.fillStyle=talk.voice?BOSS.voice:'#fff';g.fillText(ln.slice(0,Math.max(0,left)),x,y+i*28);left-=ln.length;});
   if(talk.shown>=talk.len&&Math.floor(T*3)%2){g.fillStyle='#fff';g.fillText('▼',x+530,y+80);}}
@@ -8337,6 +8362,63 @@ function drawMaker(){const c=mkCfg(),looks=MK_LOOKS(),look=looks[c.look%looks.le
     const l1='Send this code to a friend.',l2='They pick LOAD CODE and type it in.';pxTextP(l1,Math.round(W/2-pxWidthP(l1,1)/2),258,1,'#d8d8d8');pxTextP(l2,Math.round(W/2-pxWidthP(l2,1)/2),272,1,'#d8d8d8');pxTextP('Z: done',Math.round(W/2-pxWidthP('Z: done',1)/2),298,1,'#8c8c8c');}
   if(MK.mode==='load'){mkBox(70,150,500,170,'#fff');pxTextP('TYPE OR PASTE A BOSS CODE',Math.round(W/2-pxWidthP('TYPE OR PASTE A BOSS CODE',2)/2),166,2,'#bdbdbd');const b=MK.buf+(Math.floor(T*3)%2?'_':' ');mkBox(100,198,440,40,'#8c8c8c');pxTextP(b,Math.round(W/2-pxWidthP(b,2)/2),210,2,'#ffffff');
     const l1='Looks like: NAME-0B2A1C3F4K',l2='ENTER: load   ·   ESC: cancel';pxTextP(l1,Math.round(W/2-pxWidthP(l1,1)/2),258,1,'#d8d8d8');pxTextP(l2,Math.round(W/2-pxWidthP(l2,1)/2),282,1,'#8c8c8c');}}
+
+// =====================================================================================
+// 1-BIT SPRITES, Undertale style: every pixel sprite becomes pure black and white.
+// Light greys turn white, dark greys turn black, middle greys become a checkerboard dither,
+// and any dark pixel on the sprite's edge turns white, so dark shapes get a crisp white outline.
+// Coloured layers (RUE's red knife) are left alone.
+// =====================================================================================
+const _pxCanvas=PX.prototype.canvas;
+PX.prototype.canvas=function(pal){let grey=true;const lum={};
+  for(const k in pal){const c=pal[k];if(typeof c!=='string'||c[0]!=='#')continue;const n=parseInt(c.slice(1),16),r=n>>16,gg=(n>>8)&255,b=n&255;if(Math.max(r,gg,b)-Math.min(r,gg,b)>24)grey=false;lum[k]=(r*.3+gg*.59+b*.11)/255;}
+  if(!grey)return _pxCanvas.call(this,pal);
+  const w=this.w,h=this.h,src=this.d,out=new Array(w*h).fill(0);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=src[y*w+x];if(!v)continue;const L=lum[v]??0;out[y*w+x]=L>.62?2:L<.38?1:((x+y)%2?2:1);}
+  const at=(x,y)=>(x<0||y<0||x>=w||y>=h)?0:out[y*w+x],fin=out.slice();
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(out[y*w+x]===1&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)||!at(x,y+1)))fin[y*w+x]=2;
+  const keep=this.d;this.d=fin;try{return _pxCanvas.call(this,{1:'#000000',2:'#ffffff'});}finally{this.d=keep;}};
+
+// =====================================================================================
+// SETTINGS: music volume, sound volume, screen shake, text speed, reset save.
+// =====================================================================================
+function stg(){wallet.settings=wallet.settings||{music:7,sfx:9,shake:true,text:1};return wallet.settings;}
+const TXT_SPD=()=>[26,50,95][stg().text]||50;
+let stgApplied='';
+function stgApply(){const s=stg(),key=s.music+'/'+s.sfx;if(key===stgApplied||!ac||!musicBus||!sfxBus)return;stgApplied=key;musicBus.gain.value=.065*s.music;sfxBus.gain.value=.1*s.sfx;}
+const STG={sel:0,confirm:false};
+const STG_ROWS=['MUSIC','SOUND','SCREEN SHAKE','TEXT SPEED','RESET SAVE','BACK'];
+function stgBar(v){let s='';for(let i=0;i<10;i++)s+=i<v?'#':'-';return s;}
+function stgVal(i){const s=stg();if(i===0)return stgBar(s.music);if(i===1)return stgBar(s.sfx);if(i===2)return s.shake?'ON':'OFF';if(i===3)return['SLOW','NORMAL','FAST'][s.text];if(i===4)return STG.confirm?'PRESS Z AGAIN TO ERASE':'';return'';}
+function stgChange(i,d){const s=stg();if(i===0)s.music=Math.max(0,Math.min(10,s.music+d));if(i===1){s.sfx=Math.max(0,Math.min(10,s.sfx+d));}if(i===2)s.shake=!s.shake;if(i===3)s.text=(s.text+(d>0?1:2))%3;saveWallet();stgApply();SFX.move();}
+function updSettings(){if(back()){SFX.back();STG.confirm=false;mode='title';return;}const n=STG_ROWS.length;if(upP()){STG.sel=(STG.sel+n-1)%n;STG.confirm=false;SFX.move();}if(downP()){STG.sel=(STG.sel+1)%n;STG.confirm=false;SFX.move();}
+  if(STG.sel<4){if(leftP())stgChange(STG.sel,-1);if(rightP())stgChange(STG.sel,1);}
+  if(ok()){if(STG.sel<4)stgChange(STG.sel,1);else if(STG.sel===4){if(!STG.confirm){STG.confirm=true;SFX.warn();}else{try{for(const k of['hs-wallet','hs-save','knave-progress'])localStorage.removeItem(k);}catch(e){}location.reload();}}else{SFX.back();mode='title';}}}
+function drawSettings(){g.fillStyle='#000';g.fillRect(0,0,W,H);ttStars();pxTextP('SETTINGS',Math.round(W/2-pxWidthP('SETTINGS',4)/2),30,4,'#ffffff');
+  STG_ROWS.forEach((r,i)=>{const y=110+i*50,on=i===STG.sel,col=on?'#ffffff':'#8c8c8c',danger=i===4;g.fillStyle='#000';g.fillRect(90,y,460,38);g.fillStyle=col;g.fillRect(90,y,460,3);g.fillRect(90,y+35,460,3);g.fillRect(90,y,3,38);g.fillRect(547,y,3,38);
+    if(on)drawSkin(wallet.skin,110,y+19,7);pxTextP(r,128,y+12,2,col);const v=stgVal(i);if(v){const t=on&&i<4?'< '+v+' >':v;pxTextP(t,Math.round(536-pxWidthP(t,2)),y+12,2,danger&&STG.confirm?'#ffffff':col);}});
+  pxTextP('Left/Right: change   Z: select   X: back',Math.round(W/2-pxWidthP('Left/Right: change   Z: select   X: back',1)/2),432,1,'#8c8c8c');}
+const _stgTalk=updTalk;
+// ---- the title's SOUND button becomes SETTINGS (the music-note icon still mutes)
+const _stgAct=ttAct;ttAct=function(k){if(k==='sound'){SFX.select();STG.sel=0;STG.confirm=false;mode='settings';return;}return _stgAct(k);};
+const _stgTitle=drawTitle;drawTitle=function(){_stgTitle();g.fillStyle='#000';g.fillRect(372,304,100,38);ttBox(374,306,96,34,'sound','SET',2,{icon:(x,y,c)=>pxBits(['01010','11111','10101','11111','01010'],x,Math.round(y-7),3,c),iw:24});};
+
+// =====================================================================================
+// JUICE: fades between screens, an encounter flash when a fight starts, a fade-in at launch.
+// =====================================================================================
+const FX2={last:null,t:1.1,kind:'boot'};
+function fx2Draw(){if(mode!==FX2.last){const from=FX2.last;FX2.last=mode;if(from!==null){FX2.t=0;FX2.kind=mode==='battle'&&from!=='battle'?'encounter':'fade';}}
+  const dur=FX2.kind==='encounter'?.62:FX2.kind==='boot'?1.1:.22;if(FX2.t>=dur)return;FX2.t+=1/60;const k=FX2.t/dur;
+  onColor(()=>{g.save();g.setTransform(1,0,0,1,0,0);
+    if(FX2.kind==='encounter'){// the soul blinks three times on black, then the fight fades in
+      if(k<.62){g.fillStyle='#000';g.fillRect(0,0,W,H);if(Math.floor(k*10)%2===0)_bwSkin(wallet.skin,W/2,H/2,14);}
+      else{g.globalAlpha=1-(k-.62)/.38;g.fillStyle='#000';g.fillRect(0,0,W,H);}}
+    else{g.globalAlpha=FX2.kind==='boot'?1-k:1-k;g.fillStyle='#000';g.fillRect(0,0,W,H);}
+    g.restore();});}
+const _fxDraw=draw;draw=function(){_fxDraw();fx2Draw();};
+// settings hooks: draw/update the settings screen, apply volumes, honour screen shake
+const _stgDraw=draw;draw=function(){if(mode==='settings'){g.setTransform(1,0,0,1,0,0);drawSettings();fx2Draw();return;}return _stgDraw();};
+const _stgUpd=update;update=function(dt){stgApply();if(mode==='settings'){T+=dt;return updSettings();}const r=_stgUpd(dt);if(!stg().shake){shakeS=0;if(typeof B!=='undefined')B.shake=0;}return r;};
 let last=performance.now(),crashed=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   try{update(dt);draw();achT+=dt;if(achT>.5){achT=0;achCheck();}drawToasts(dt);bwFinish();}catch(e){console.error(e);crashed=String(e&&e.message||e);g.setTransform(1,0,0,1,0,0);g.fillStyle='#07060c';g.fillRect(0,0,W,H);g.textAlign='center';g.font=FONT;g.fillStyle='#ff4d6a';g.fillText('Something went wrong.',W/2,200);
@@ -8344,4 +8426,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     if(ok()){try{localStorage.removeItem('hs-save');}catch(_){}save=null;talk=null;mode='title';titleSel=0;}}
   for(const k in P)delete P[k];requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
-</script></body></html>
+</script><script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>

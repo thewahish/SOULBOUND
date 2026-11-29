@@ -7,6 +7,13 @@ A black-and-white, Undertale-style boss game that runs in your browser. No downl
 
 Works on computers and phones. Your save stays in your own browser.
 
+## 📱 Install it like an app
+- **iPhone / iPad (Safari):** open the play link, tap **Share** → **Add to Home Screen**.
+- **Android (Chrome):** open the play link, tap **⋮** → **Install app** (or **Add to Home screen**).
+- **Computer (Chrome / Edge):** click the **install** icon at the right end of the address bar.
+
+It gets its own SOULBOUND icon, opens full-screen, and works without internet after the first time.
+
 ## Controls
 | Key | What it does |
 |---|---|

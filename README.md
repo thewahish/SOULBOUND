@@ -3,7 +3,7 @@
 A black-and-white, Undertale-style boss game that runs in your browser. No download needed.
 
 ## ▶ Play
-**https://thewahish.github.io/SOULBOUND/**
+**https://thewahish.github.io/PALEHEART/**
 
 Works on computers and phones. Your save stays in your own browser.
 
